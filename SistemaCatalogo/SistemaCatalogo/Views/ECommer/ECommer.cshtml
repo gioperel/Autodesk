@@ -1,0 +1,115 @@
+﻿@using System.Data
+@model DataTable
+@{
+    ViewBag.Title = "ECommer";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f4fbf2; }
+        .background {
+            background-image: url('@Url.Content("~/Content/Img/fondo_ecommer.jpg")');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            filter: brightness(0.6);
+        }
+        .cardd { border-radius: 15px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.15);}
+        .cardd:hover { transform: translateY(-6px); box-shadow: 0 10px 20px rgba(0,0,0,0.25);}
+        .card-img-top { width:100%; max-height:200px; object-fit:contain; background-color:white; padding:10px;}
+        .header-continex { background: linear-gradient(90deg, #9c2224, #4f6d9b); border-radius:15px; padding:40px; color:white; text-align:center;}
+        .btn-continex { background-color:#9c2224; color:white; font-weight:bold; border-radius:8px; border:none;}
+        .btn-continex:hover { background-color:#4f6d9b; }
+    </style>
+</head>
+
+<div class="background"></div>
+
+<header class="py-5 header-continex">
+    <div class="container">
+        <h1 class="display-4 fw-bolder">Continex Products</h1>
+        <p class="lead fw-normal">Guaranteed quality and performance</p>
+    </div>
+</header>
+
+<section class="py-5">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar brands -->
+            <div class="col-md-3 mb-3">
+                <h5>Filter by Brand</h5>
+                <select id="selectMarca" class="form-select mb-2">
+                    <option value="">All</option>
+                    <option value="Macbook">Macbook</option>
+                    <option value="Lenovo">Lenovo</option>
+                    <option value="Dell">Dell</option>
+                </select>
+                <button id="btnFiltrar" class="btn btn-continex w-100">Apply Filter</button>
+            </div>
+
+            <!-- Products -->
+            <div class="col-md-9">
+                <div id="contenedorProductos" class="row g-4">
+                    @foreach (DataRow row in Model.Rows)
+                    {
+                        <div class="col-sm-6 col-md-4 col-xl-3">
+                            <div class="card cardd h-100">
+                                <img class="card-img-top" src="@(!string.IsNullOrEmpty(row["ImagenPrincipal"].ToString()) ? row["ImagenPrincipal"] : Url.Content("~/Content/Img/continex_logo_animation.gif"))" alt="@row["NombreDisyecto"]" />
+                                <div class="card-body text-center">
+                                    <h5 class="fw-bolder">@row["NombreDisyecto"]</h5>
+                                    <p>Model: @row["Modelo"]</p>
+                                    <p>$ @String.Format("{0:N2}", Convert.ToDecimal(row["Costo"]))</p>
+                                </div>
+                                <div class="card-footer text-center bg-transparent border-0">
+                                    <a href="@Url.Action("Details","ECommer", new { id=row["IdEquipo"] })" class="btn btn-continex w-100">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section scripts{
+    <script>
+        $(document).ready(function(){
+            $("#btnFiltrar").click(function(){
+                var marca = $("#selectMarca").val();
+                $.ajax({
+                    url: '@Url.Action("FiltrarPorMarca","ECommer")',
+                    type: 'POST',
+                    data: { marca: marca },
+                    success: function (response) {
+                        $("#contenedorProductos").html('');
+                        $.each(response.data, function(i, item){
+                            var img = item.ImagenPrincipal || '@Url.Content("~/Content/Img/continex_logo_animation.gif")';
+                            $("#contenedorProductos").append(`
+                                <div class="col-sm-6 col-md-4 col-xl-3">
+                                    <div class="card cardd h-100">
+                                        <img class="card-img-top" src="${img}" alt="${item.NombreDisyecto}" />
+                                        <div class="card-body text-center">
+                                            <h5 class="fw-bolder">${item.NombreDisyecto}</h5>
+                                            <p>Model: ${item.Modelo}</p>
+                                            <p>$ ${parseFloat(item.Costo).toFixed(2)}</p>
+                                        </div>
+                                        <div class="card-footer text-center bg-transparent border-0">
+                                            <a href="/ECommer/Details/${item.IdEquipo}" class="btn btn-continex w-100">View Details</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            `);
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,78 @@
+﻿@model SistemaCatalogo.Models.Equipos
+
+@{
+    ViewBag.Title = "Proforma Generator";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="#" style="color:#20409a;">Equipment</a></li>
+        <li class="breadcrumb-item active" style="color:#A11E29;">Proforma</li>
+    </ol>
+
+    <div class="card shadow-sm">
+        <div class="card-header text-white" style="background-color:#20409a;">
+            <i class="fas fa-file-alt me-2"></i>Equipment Information
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead style="background-color:#20409a;color:white;">
+                        <tr>
+                            <th>ID</th>
+                            <th>Device Name</th>
+                            <th>Part Number</th>
+                            <th>Stock</th>
+                            <th>PO</th>
+                            <th>PO Qty</th>
+                            <th>PO Date</th>
+                            <th>Model</th>
+                            <th>Serial</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@Model.IdEquipo</td>
+                            <td>@Model.NombreDispositivo</td>
+                            <td>@Model.NumeroParte</td>
+                            <td>@Model.StockDisponible</td>
+                            <td>@Model.PO</td>
+                            <td>@Model.CantidadPO</td>
+                            <td>@Model.FechaPO.ToString("dd/MM/yyyy")</td>
+                            <td>@Model.Modelo</td>
+                            <td>@Model.NumeroSerie</td>
+                            <td>@Model.Costo.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form action="@Url.Action("GenerarArchivo", "Proforma")" method="post" class="mt-4 text-center">
+                @Html.Hidden("id", Model.IdEquipo)
+
+                <label class="me-3 fw-bold">Select Format:</label>
+                <select name="formato" class="form-select w-auto d-inline-block me-3">
+                    <option value="pdf">PDF</option>
+                    <option value="XLSX">XLSX</option>
+                </select>
+
+                <button type="submit" class="btn btn-create text-white">
+                    <i class="fas fa-download me-1"></i>Generate
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-create {
+        background-color: #4f6d9b;
+        border: none;
+    }
+
+        .btn-create:hover {
+            background-color: #3f587f;
+        }
+</style>

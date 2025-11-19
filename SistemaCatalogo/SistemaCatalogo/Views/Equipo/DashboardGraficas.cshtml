@@ -1,0 +1,177 @@
+﻿@using SistemaCatalogo.Models
+@model List<Models.TendenciaDTO>
+
+@{
+    ViewBag.Title = "Dashboard de Tendencias de Compra";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📊 Dashboard de Tendencias de Compra</h2>
+
+    <!-- Filtro por País -->
+    <div class="card p-3 shadow-sm mb-4">
+        <form method="get" action="@Url.Action("DashboardGraficas", "Equipo")">
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Seleccionar País</label>
+                    @Html.DropDownList("pais", (SelectList)ViewBag.Paises, "Todos", new { @class = "form-select" })
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Gráficos a la par -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow p-4 mb-4">
+                <h5 class="mb-3">📈 Tendencias de Compra</h5>
+                <canvas id="chartTendencias" style="height:350px; width:100%; max-height:400px;"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow p-4 mb-4 position-relative">
+                <h5 class="mb-3">💰 Ganancias vs Pérdidas</h5>
+                <canvas id="chartGanancias" style="height:350px; width:100%; max-height:400px;"></canvas>
+                <div id="totalGanancias" style="position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);
+                    font-size:18px;font-weight:bold;color:#333;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalle de Datos -->
+    <div class="card shadow p-4">
+        <h5 class="mb-3">📋 Detalle de Datos</h5>
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>País</th>
+                    <th>Modelo</th>
+                    <th>Tendencia</th>
+                    <th>Total Registros</th>
+                    <th>Total Compras</th>
+                    <th>Ganancia</th>
+                    <th>Pérdida</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Pais</td>
+                        <td>@item.Modelo</td>
+                        <td>@item.TendenciaCompra</td>
+                        <td>@item.TotalRegistros</td>
+                        <td>@item.TotalCompras</td>
+                        <td>@item.Ganancia.ToString("C")</td>
+                        <td>@item.Perdida.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script>
+        const ctxTendencias = document.getElementById('chartTendencias').getContext('2d');
+        const ctxGanancias = document.getElementById('chartGanancias').getContext('2d');
+
+        // -----------------------------
+        // Agrupar Tendencias: Aumento, Disminución, Estable
+        // -----------------------------
+        const tendenciasGrouped = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+            Model.GroupBy(m => m.TendenciaCompra)
+                 .Select(g => new { Tendencia = g.Key, TotalCompras = g.Sum(x => x.TotalCompras) })
+        ));
+
+        const labelsTendencias = tendenciasGrouped.map(x => x.Tendencia);
+        const dataTendencias = tendenciasGrouped.map(x => x.TotalCompras);
+
+        new Chart(ctxTendencias, {
+            type: 'bar',
+            data: {
+                labels: labelsTendencias,
+                datasets: [{
+                    label: 'Total de Compras',
+                    data: dataTendencias,
+                    backgroundColor: ['rgba(54, 162, 235, 0.6)', 'rgba(255, 99, 132, 0.6)', 'rgba(255, 206, 86, 0.6)'],
+                    borderColor: ['rgba(54, 162, 235, 1)', 'rgba(255, 99, 132, 1)', 'rgba(255, 206, 86, 1)'],
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Tendencias de Compra', font: { size: 18 } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.formattedValue}`;
+                            }
+                        }
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // -----------------------------
+        // Doughnut Ganancias vs Pérdidas
+        // -----------------------------
+        const dataGanancias = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(new {
+            Ganancia = Model.Sum(m => m.Ganancia),
+            Perdida = Model.Sum(m => m.Perdida)
+        }));
+
+        const total = dataGanancias.Ganancia + dataGanancias.Perdida;
+
+        new Chart(ctxGanancias, {
+            type: 'doughnut',
+            data: {
+                labels: ["Ganancia", "Pérdida"],
+                datasets: [{
+                    data: [dataGanancias.Ganancia, dataGanancias.Perdida],
+                    backgroundColor: ['rgba(75, 192, 192, 0.8)', 'rgba(255, 99, 132, 0.8)'],
+                    borderColor: ['rgba(75, 192, 192, 1)', 'rgba(255, 99, 132, 1)'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 14 } } },
+                    title: { display: true, text: 'Ganancias vs Pérdidas', font: { size: 18 } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.raw;
+                                const porcentaje = ((value / total) * 100).toFixed(2);
+                                return `${context.label}: ${value.toLocaleString()} (${porcentaje}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#fff',
+                        font: { weight: 'bold', size: 14 },
+                        formatter: function(value, context) {
+                            const porcentaje = ((value / total) * 100).toFixed(2);
+                            return porcentaje + '%';
+                        }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        // Total en el centro
+        document.getElementById('totalGanancias').innerText = `Total: ${total.toLocaleString()}`;
+    </script>
+}
