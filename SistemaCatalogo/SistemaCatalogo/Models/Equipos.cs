@@ -34,10 +34,15 @@ namespace SistemaCatalogo.Models
 
         public string Marca { get; set; }
 
+        // Agregar esta propiedad
+        public string ReplacementPO { get; set; }
+
         public HttpPostedFileBase ImagenPrincipal { get; set; }
         public HttpPostedFileBase Imagen2 { get; set; }
         public HttpPostedFileBase Imagen3 { get; set; }
         public HttpPostedFileBase Imagen4 { get; set; }
+        public string ImagenPrincipalBase64 { get; set; }
+
 
     }
 }

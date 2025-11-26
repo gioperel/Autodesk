@@ -104,6 +104,7 @@
     <Compile Include="Class1.cs" />
     <Compile Include="ECommerLogica.cs" />
     <Compile Include="EquipoNegocio.cs" />
+    <Compile Include="FormNegocio.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

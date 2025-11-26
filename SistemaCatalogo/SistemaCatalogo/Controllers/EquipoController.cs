@@ -4,6 +4,7 @@ using SistemaCatalogo.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Web;
@@ -70,13 +71,12 @@ namespace SistemaCatalogo.Controllers
                 if (equipo.FechaPO == default(DateTime))
                     equipo.FechaPO = DateTime.Now;
 
-                // Convertir cada archivo a byte[]
                 byte[] imgPrincipal = ConvertToBytes(equipo.ImagenPrincipal);
                 byte[] img2 = ConvertToBytes(equipo.Imagen2);
                 byte[] img3 = ConvertToBytes(equipo.Imagen3);
                 byte[] img4 = ConvertToBytes(equipo.Imagen4);
 
-                // Llamada al Business Layer con byte[]
+                
                 logicaEquipo.CrearEquipo(
                     equipo.NombreDispositivo,
                     equipo.NumeroParte,
@@ -89,7 +89,7 @@ namespace SistemaCatalogo.Controllers
                     equipo.Costo,
                     equipo.Estado,
                     equipo.Marca,
-                    imgPrincipal, // ✅ byte[]
+                    imgPrincipal, 
                     img2,
                     img3,
                     img4
@@ -135,11 +135,11 @@ namespace SistemaCatalogo.Controllers
                 StockDisponible = Convert.ToInt32(row["StockDisponible"]),
                 PO = row["PO"].ToString(),
                 CantidadPO = Convert.ToInt32(row["CantidadPO"]),
-                FechaPO = Convert.ToDateTime(row["FechaPO"]), // Fecha original
+                FechaPO = Convert.ToDateTime(row["FechaPO"]), 
                 Modelo = row["Modelo"].ToString(),
                 NumeroSerie = row["NumeroSerie"].ToString(),
                 Costo = Convert.ToDecimal(row["Costo"]),
-                Estado = row["Estado"].ToString(), // Estado original
+                Estado = row["Estado"].ToString(), 
                 Marca = row["Marca"].ToString()
             };
 
@@ -158,19 +158,17 @@ namespace SistemaCatalogo.Controllers
 
             try
             {
-                // Obtener el equipo actual para los valores originales
+             
                 DataTable dtOriginal = logicaEquipo.ObtenerPorId(equipo.IdEquipo);
                 if (dtOriginal.Rows.Count == 0)
                     return HttpNotFound();
 
                 DataRow rowOriginal = dtOriginal.Rows[0];
 
-                // Si FechaPO es mínima o null, asignar fecha actual
                 DateTime fechaPO = equipo.FechaPO < new DateTime(1753, 1, 1)
                     ? DateTime.Now
                     : equipo.FechaPO;
 
-                // Si Estado viene null o vacío, mantener el original
                 string estado = string.IsNullOrEmpty(equipo.Estado)
                     ? rowOriginal["Estado"].ToString()
                     : equipo.Estado;
@@ -201,7 +199,7 @@ namespace SistemaCatalogo.Controllers
         
 
 
-        // Cambiar estado de un equipo
+     
         public ActionResult CambiarEstadoEquipo(int idEquipo, string nuevoEstado)
         {
             try
@@ -216,11 +214,14 @@ namespace SistemaCatalogo.Controllers
             }
         }
 
-        // Obtener conteo de equipos por estado
+       
         public ActionResult ConteoPorEstado()
         {
             var dt = logicaEquipo.ContarPorEstado();
             return Json(dt, JsonRequestBehavior.AllowGet);
         }
+       
+
+
     }
 }

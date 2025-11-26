@@ -1,0 +1,176 @@
+﻿@model SistemaCatalogo.Models.DeliveryRequestModel
+
+@{
+    ViewBag.Title = "Create Delivery Request";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using (Html.BeginForm("Create", "Form", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="modal-container">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Add New Delivery Request</h4>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-column">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.EndUserMailID, "End User Mail ID")
+                                @Html.TextBoxFor(model => model.EndUserMailID, new { @class = "form-control", required = "required" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ContactDetails, "Contact Details")
+                                @Html.TextBoxFor(model => model.ContactDetails, new { @class = "form-control", required = "required" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.DeliveryAddress, "Delivery Address")
+                                @Html.TextBoxFor(model => model.DeliveryAddress, new { @class = "form-control", required = "required" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RequestedDeliveryDate, "Requested Delivery Date")
+                                @Html.TextBoxFor(model => model.RequestedDeliveryDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RequestedModel, "Requested Model")
+                                @Html.TextBoxFor(model => model.RequestedModel, new { @class = "form-control", required = "required" })
+                            </div>
+                        </div>
+
+                        <div class="form-column">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.PreferredKeyboard, "Preferred Keyboard")
+                                @Html.DropDownListFor(model => model.PreferredKeyboard,
+                                    new SelectList(new[] {
+                                        new { Value = "ESP", Text = "ESP" },
+                                        new { Value = "ENG", Text = "ENG" }
+                                    }, "Value", "Text"),
+                                    "Select keyboard",
+                                    new { @class = "form-control", required = "required" })
+                            </div>
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Quantity, "Quantity")
+                                @Html.TextBoxFor(model => model.Quantity, new { @class = "form-control", type = "number", min = "1", required = "required" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ReplacementPO, "Replacement PO")
+                                @Html.TextBoxFor(model => model.ReplacementPO, new { @class = "form-control", required = "required" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.DeliveryNote, "Delivery Note")
+                                @Html.TextAreaFor(model => model.DeliveryNote, new { @class = "form-control", rows = 3, required = "required" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="window.location.href='@Url.Action("Equipo", "Equipo")'">Cancel</button>
+                    <button type="submit" class="btn btn-success">Create</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    body {
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        position: relative;
+    }
+
+        body::before {
+            content: "";
+            background: url('/Content/img/Logo Continex 2019 CMYK-01 1.png') no-repeat center center;
+            background-size: contain;
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            top: 25%;
+            left: 30%;
+            opacity: 0.4;
+        }
+
+    .modal-container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100vh;
+    }
+
+    .modal-dialog {
+        max-width: 850px;
+        background: #D3D3D3;
+        border-radius: 10px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        z-index: 2;
+        padding: 20px;
+    }
+
+    .modal-header {
+        background-color: #20409a;
+        color: #FFFFFF;
+        padding: 15px;
+        text-align: center;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .modal-body {
+        padding: 25px;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .btn-danger {
+        background-color: #A11E29;
+        border: none;
+        color: white;
+    }
+
+    .btn-success {
+        background-color: #20409a;
+        border: none;
+        color: white;
+    }
+
+        .btn-success:hover {
+            background-color: #8B8ABF;
+        }
+
+    .form-control {
+        border: 1px solid #20409a;
+        border-radius: 5px;
+        box-shadow: none;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .form-column {
+        width: 48%;
+    }
+</style>

@@ -180,12 +180,14 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\ECommerController.cs" />
     <Compile Include="Controllers\EquipoController.cs" />
+    <Compile Include="Controllers\FormController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LoginController.cs" />
     <Compile Include="Controllers\ProformaController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\DeliveryRequestModel.cs" />
     <Compile Include="Models\Equipos.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -372,6 +374,7 @@
     <Content Include="Content\images\ui-icons_cc0000_256x240.png" />
     <Content Include="Content\images\ui-icons_ffffff_256x240.png" />
     <Content Include="Content\Img\98633710-fondo-de-pantalla-de-circuito-blanco-creativo-con-espacio-de-copia-concepto-de-tecnología-y.jpg" />
+    <Content Include="Content\Img\Continex_Correcciones_Landing_05m20_40-1024x235.png" />
     <Content Include="Content\Img\continex_fancy.gif" />
     <Content Include="Content\Img\continex_logo_animation.gif" />
     <Content Include="Content\Img\imagen-del-circuito-37029683.jpg" />
@@ -467,6 +470,9 @@
     <Content Include="Views\Equipo\DashboardGraficas.cshtml" />
     <Content Include="Views\Proforma\Index.cshtml" />
     <Content Include="Views\ECommer\ECommer.cshtml" />
+    <Content Include="Views\ECommer\Details.cshtml" />
+    <Content Include="Views\Shared\_LayoutUsuario.cshtml" />
+    <Content Include="Views\Form\Create.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

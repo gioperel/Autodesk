@@ -28,6 +28,18 @@ namespace Logica
         
         
         }
+        public DataTable ObtenerDetalle(int idEquipo) 
+        {
+            return datos.ObtenerDetalle(idEquipo);
+        }
+        // Convertir varbinary a Base64 para mostrar imágenes en HTML
+        public string ConvertirImagenBase64(object imagen)
+        {
+            if (imagen == DBNull.Value) return null;
+
+            byte[] bytes = (byte[])imagen;
+            return $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
+        }
 
     }
 

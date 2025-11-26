@@ -70,7 +70,7 @@ namespace SistemaCatalogo.Controllers
                 Marca = row["Marca"]?.ToString()
             };
 
-           
+
             if (formato == "pdf")
             {
                 using (MemoryStream ms = new MemoryStream())
@@ -91,7 +91,11 @@ namespace SistemaCatalogo.Controllers
 
                     try
                     {
-                        BaseFont avenir = BaseFont.CreateFont(Server.MapPath("~/Content/fonts/AvenirLTStd-Black.otf"), BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+                        BaseFont avenir = BaseFont.CreateFont(
+                            Server.MapPath("~/Content/fonts/AvenirLTStd-Black.otf"),
+                            BaseFont.IDENTITY_H,
+                            BaseFont.EMBEDDED
+                        );
                         titleFont = new Font(avenir, 36, Font.BOLD, new BaseColor(49, 64, 138));
                     }
                     catch
@@ -100,6 +104,7 @@ namespace SistemaCatalogo.Controllers
                     }
 
                     Font dateFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, new BaseColor(49, 64, 138));
+
 
                     Paragraph title = new Paragraph("Equipment Proforma", titleFont)
                     {
@@ -115,35 +120,38 @@ namespace SistemaCatalogo.Controllers
                     };
                     doc.Add(date);
 
+                    // Nueva hoja
                     doc.NewPage();
 
+                
                     Font infoLabelFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 10, BaseColor.BLACK);
                     Font infoValueFont = FontFactory.GetFont(FontFactory.HELVETICA, 10, BaseColor.BLACK);
+
+                
+                    float headerHeight = headerImg.ScaledHeight * (doc.PageSize.Width / headerImg.ScaledWidth);
+                    float bodyStart = headerHeight + 50;
 
                     PdfPTable infoTable = new PdfPTable(2)
                     {
                         WidthPercentage = 100,
-                        SpacingBefore = 170
+                        SpacingBefore = bodyStart
                     };
 
                     infoTable.SetWidths(new float[] { 40, 80 });
 
                     void AddInfoRow(string label, string value)
                     {
-                        PdfPCell cellLabel = new PdfPCell(new Phrase(label, infoLabelFont))
+                        infoTable.AddCell(new PdfPCell(new Phrase(label, infoLabelFont))
                         {
                             Border = Rectangle.NO_BORDER,
                             PaddingBottom = 5
-                        };
+                        });
 
-                        PdfPCell cellValue = new PdfPCell(new Phrase(value, infoValueFont))
+                        infoTable.AddCell(new PdfPCell(new Phrase(value, infoValueFont))
                         {
                             Border = Rectangle.NO_BORDER,
                             PaddingBottom = 5
-                        };
-
-                        infoTable.AddCell(cellLabel);
-                        infoTable.AddCell(cellValue);
+                        });
                     }
 
                     AddInfoRow("Device Name:", equipo.NombreDispositivo);
@@ -169,13 +177,16 @@ namespace SistemaCatalogo.Controllers
                     table.SetWidths(new float[] { 8, 15, 12, 10, 10, 10, 12, 12, 12, 10 });
 
                     string[] headers = {
-                        "ID", "Device Name", "Part Number", "Stock",
-                        "PO", "PO Qty", "PO Date", "Model", "Serial", "Cost"
-                    };
+            "ID", "Device Name", "Part Number", "Stock",
+            "PO", "PO Qty", "PO Date", "Model", "Serial", "Cost"
+        };
 
                     foreach (var h in headers)
                     {
-                        PdfPCell cell = new PdfPCell(new Phrase(h, FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 10, BaseColor.WHITE)))
+                        PdfPCell cell = new PdfPCell(new Phrase(
+                            h,
+                            FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 10, BaseColor.WHITE)
+                        ))
                         {
                             BackgroundColor = new BaseColor(32, 64, 154),
                             HorizontalAlignment = Element.ALIGN_CENTER,
@@ -196,13 +207,14 @@ namespace SistemaCatalogo.Controllers
                     table.AddCell(equipo.Costo.ToString("C", new CultureInfo("en-US")));
 
                     doc.Add(table);
-                    doc.Close();
 
+                    doc.Close();
                     return File(ms.ToArray(), "application/pdf", "PROFORMA.pdf");
                 }
             }
 
-       
+
+
             else if (formato == "XLSX")
             {
                 using (var workbook = new XLWorkbook())

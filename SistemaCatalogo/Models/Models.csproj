@@ -103,6 +103,7 @@
   <ItemGroup>
     <Compile Include="Class1.cs" />
     <Compile Include="DashboardGananciaDTO.cs" />
+    <Compile Include="Equipos.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TendenciaDTO.cs" />
   </ItemGroup>

@@ -105,6 +105,7 @@
     <Compile Include="Conexion.cs" />
     <Compile Include="ECommerData.cs" />
     <Compile Include="EquiposData.cs" />
+    <Compile Include="FormData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

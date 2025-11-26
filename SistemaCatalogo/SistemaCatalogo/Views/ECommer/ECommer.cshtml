@@ -2,7 +2,7 @@
 @model DataTable
 @{
     ViewBag.Title = "ECommer";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Shared/_LayoutUsuario.cshtml";
 }
 
 <head>
@@ -91,7 +91,7 @@
                         $("#contenedorProductos").html('');
                         $.each(response.data, function(i, item){
                             var img = item.ImagenPrincipal || '@Url.Content("~/Content/Img/continex_logo_animation.gif")';
-                            $("#contenedorProductos").append(`
+                            $("#contenedorProductos").append(`\
                                 <div class="col-sm-6 col-md-4 col-xl-3">
                                     <div class="card cardd h-100">
                                         <img class="card-img-top" src="${img}" alt="${item.NombreDisyecto}" />

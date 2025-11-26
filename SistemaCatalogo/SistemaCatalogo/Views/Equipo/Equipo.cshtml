@@ -206,11 +206,23 @@
                                     <td>@equipo.Costo.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
                                     <td>@equipo.Estado</td>
                                     <td>
-                                        <a href="@Url.Action("Edit", "Equipo", new { id = equipo.IdEquipo })" class="btn btn-edit btn-sm me-1">Edit</a>
-                                        <button class="btn btn-change btn-sm" onclick="abrirModalEstado(@equipo.IdEquipo, '@equipo.Estado')">
+                                        <a href="@Url.Action("Edit", "Equipo", new { id = equipo.IdEquipo })"
+                                           class="btn btn-edit btn-sm me-1">Edit</a>
+
+                                        @if (equipo.Estado == "In Warehouse Continex")
+                                        {
+                                            <a href="@Url.Action("Create", "Form", new { id = equipo.IdEquipo })"
+                                               class="btn btn-primary btn-sm me-1">
+                                                Form
+                                            </a>
+                                        }
+
+                                        <button class="btn btn-change btn-sm"
+                                                onclick="abrirModalEstado(@equipo.IdEquipo, '@equipo.Estado')">
                                             Change
                                         </button>
                                     </td>
+
                                 </tr>
                             }
                         </tbody>

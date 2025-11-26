@@ -12,7 +12,7 @@ namespace Data
         {
             using (SqlConnection oconexion = new SqlConnection(Conexion.cn))
             {
-                using (SqlCommand cmd = new SqlCommand("ObtenerDatosBasico", oconexion))
+                using (SqlCommand cmd = new SqlCommand("sp_ObtenerTodosEquipos", oconexion))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
 
@@ -65,8 +65,32 @@ namespace Data
                         da.Fill(dt);
                         return dt;
                     }
+
+
+
+                }
+
+            }
+        }
+              public DataTable ObtenerDetalle(int idEquipo)
+        {
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cn))
+            {
+                using (SqlCommand cmd = new SqlCommand("Equipos_ObtenerDetalle", oconexion))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@IdEquipo", idEquipo);
+
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                    {
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+                        return dt;
+                    }
                 }
             }
         }
+
     }
 }
+

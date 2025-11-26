@@ -1,0 +1,133 @@
+﻿@model SistemaCatalogo.Models.Equipos
+@{
+    ViewBag.Title = "Product Details";
+    Layout = "~/Views/Shared/_LayoutUsuario.cshtml";
+}
+
+<style>
+    body { background-color: #f4fbf2; }
+
+    .background {
+        background-image: url('@Url.Content("~/Content/Img/fondo_ecommer.jpg")');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: -1;
+        filter: brightness(0.6);
+    }
+
+    .transparent-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .product-image {
+        width: 100%;
+        max-width: 450px;
+        height: 450px;
+        object-fit: contain;
+        border-radius: 10px;
+        border: 4px solid #4f6d9b;
+    }
+
+    .scrollable-description {
+        max-height: 150px;
+        overflow-y: auto;
+        padding: 10px;
+        background-color: rgba(255,255,255,0.9);
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    h2, h3, .fs-4 { color: #273a56; }
+
+    .btn-continex {
+        background-color: #9c2224;
+        color: white;
+        font-weight: bold;
+        border-radius: 8px;
+        border: none;
+    }
+    .btn-continex:hover { background-color: #4f6d9b; }
+
+    .product-info i { margin-right: 8px; }
+
+    @@media (max-width: 768px) {
+        .product-image { width: 100%; max-width: 100%; }
+        .transparent-container { padding: 20px; }
+        .scrollable-description { font-size: 14px; }
+    }
+</style>
+
+<div class="background"></div>
+
+<section class="py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="row gx-4 gx-lg-5 align-items-center transparent-container">
+            <!-- Product Image -->
+            <div class="col-md-6 text-center">
+                <img class="product-image mb-5 mb-md-0"
+                     src="@(!string.IsNullOrEmpty(Model.ImagenPrincipalBase64) ? Model.ImagenPrincipalBase64 : Url.Content("~/Content/Img/continex_logo_animation.gif"))"
+                     alt="@Model.NombreDispositivo" />
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-md-6">
+                <h2 class="product-info"><i class="fas fa-tag"></i> Brand: <strong>@Model.Marca</strong></h2>
+                <h2 class="product-info"><i class="fas fa-laptop"></i> Product: <strong>@Model.NombreDispositivo</strong></h2>
+
+                <div class="fs-4 text-success mb-4 product-info">
+                    <i class="fas fa-dollar-sign"></i> <strong>$ @Model.Costo USD</strong>
+                </div>
+
+                <h3 class="product-info">
+                    <div class="scrollable-description">
+                        <i class="fas fa-cogs"></i> <strong>Model: @Model.Modelo</strong>
+                    </div>
+                </h3>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-column mt-3">
+                    <button class="btn btn-continex w-100 mb-2" type="button" id="btnAddToCart" data-id="@Model.IdEquipo">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+
+                    <a href="@Url.Action("ECommer","ECommer")" class="btn btn-continex w-100 mt-2">
+                        <i class="fas fa-undo-alt"></i> Back to Store
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section scripts{
+    <script>
+        $(document).ready(function(){
+            $("#btnAddToCart").click(function(){
+                var idProducto = $(this).data("id");
+                $.ajax({
+                    url: '@Url.Action("AgregarCarrito", "Tienda")',
+                    type: 'POST',
+                    data: JSON.stringify({ idproducto: idProducto }),
+                    dataType: 'json',
+                    contentType: 'application/json; charset=utf-8',
+                    success: function(response){
+                        if(response.respuesta){
+                            swal("", "Product added to cart!", "success");
+                        } else {
+                            swal("", response.mensaje, "warning");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}
