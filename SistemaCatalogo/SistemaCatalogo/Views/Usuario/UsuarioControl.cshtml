@@ -182,15 +182,15 @@
                             <td>
                                 @if (usuario.IdRol == 1)
                                 {
-                                    @:AD <!-- SQL Server -->
+                                    @:SA <!-- SQL Server -->
                                 }
                                 else if (usuario.IdRol == 2)
                                 {
-                                    @:UG <!-- Oracle -->
+                                    @:AD <!-- Oracle -->
                                 }
                                 else if (usuario.IdRol == 3)
                                 {
-                                    @:V
+                                    @:UG
                                 }
                                 else if (usuario.IdRol == 4)
                                 {
@@ -206,7 +206,7 @@
                                 }
                                 else
                                 {
-                                    @:ND <!-- No detectado -->
+                                    @:ND  No detectado 
                                 }
                             </td>
                             <td>@(usuario.Estado ? "Activo" : "Inactivo")</td>
