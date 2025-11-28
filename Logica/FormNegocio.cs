@@ -46,5 +46,10 @@ namespace Logica
 
             return form.ObtenerDatosEquipo(idEquipo);
         }
+        public string ActualizarStock(int idEquipo, int cantidadSolicitada) 
+        {
+            return form.ActualizarStock(idEquipo, cantidadSolicitada);
+        
+        }
     }
 }

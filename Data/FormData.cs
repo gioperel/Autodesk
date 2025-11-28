@@ -84,7 +84,7 @@ namespace Data
         {
             using (SqlConnection oconexion = new SqlConnection(Conexion.cn))
             {
-                using (SqlCommand cmd = new SqlCommand("ObtenerDatosEquipoFORM", oconexion))
+                using (SqlCommand cmd = new SqlCommand("sp_Equipos_ObtenerPorIdFORMS", oconexion))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@IdEquipo", idEquipo);
@@ -98,5 +98,30 @@ namespace Data
                 }
             }
         }
+        public string ActualizarStock(int idEquipo, int cantidadSolicitada)
+        {
+            using (SqlConnection oconexion = new SqlConnection(Conexion.cn))
+            {
+                using (SqlCommand cmd = new SqlCommand("ActualizarStockPorEquipo", oconexion))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@IdEquipo", idEquipo);
+                    cmd.Parameters.AddWithValue("@CantidadSolicitada", cantidadSolicitada);
+
+                    SqlParameter resultado = new SqlParameter("@Resultado", SqlDbType.NVarChar, 100)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    cmd.Parameters.Add(resultado);
+
+                    oconexion.Open();
+                    cmd.ExecuteNonQuery();
+
+                    return resultado.Value.ToString();
+                }
+            }
+        }
+
     }
 }

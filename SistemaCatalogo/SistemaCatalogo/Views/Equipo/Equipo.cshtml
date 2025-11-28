@@ -211,10 +211,11 @@
 
                                         @if (equipo.Estado == "In Warehouse Continex")
                                         {
-                                            <a href="@Url.Action("Create", "Form", new { id = equipo.IdEquipo })"
+                                            <a href="@Url.Action("Create", "Form", new { idEquipo = equipo.IdEquipo })"
                                                class="btn btn-primary btn-sm me-1">
                                                 Form
                                             </a>
+
                                         }
 
                                         <button class="btn btn-change btn-sm"

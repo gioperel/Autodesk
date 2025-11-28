@@ -1,0 +1,386 @@
+﻿@model List<SistemaCatalogo.Models.Usuarios>
+@{
+    ViewBag.Title = "UsuarioControl";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        .card-header {
+            background-color: #20409a;
+            color: white;
+        }
+
+        .btn-primary {
+            background-color: #20409a;
+            border-color: #20409a;
+        }
+
+            .btn-primary:hover {
+                background-color: #8B8ABF;
+                border-color: #8B8ABF;
+            }
+
+        .btn-warning {
+            background-color: #8B8ABF;
+            border-color: #8B8ABF;
+            color: white;
+        }
+
+            .btn-warning:hover {
+                background-color: #20409a;
+                border-color: #20409a;
+            }
+
+        .btn-secondary {
+            background-color: #A11E29;
+            border-color: #A11E29;
+            color: white;
+            text-decoration: none;
+        }
+
+            .btn-secondary:hover {
+                background-color: #8B8ABF;
+                border-color: #8B8ABF;
+            }
+
+        .btn-estado {
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .table {
+            margin-top: 20px;
+        }
+
+        .pagination {
+            justify-content: center;
+            padding: 15px 0;
+        }
+
+            .pagination .page-item {
+                margin: 0 2px;
+            }
+
+            .pagination .active .page-link {
+                background-color: #20409a;
+                border-color: #20409a;
+            }
+
+            .pagination .page-link:hover {
+                background-color: #8B8ABF;
+                border-color: #8B8ABF;
+            }
+
+            .pagination .page-item.disabled .page-link {
+                background-color: #f8f9fa;
+                border-color: #f8f9fa;
+            }
+
+        .modal-dialog {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: center;
+        }
+
+            .modal-footer .btn {
+                margin: 0 10px;
+            }
+
+        .modal-body {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-header {
+            background-color: #20409a;
+            color: white;
+            text-align: center;
+        }
+
+        .modal-title {
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <ol class="breadcrumb mb-4 mt-4">
+        <li class="breadcrumb-item"><a href="#" style="color: #20409a;">Usuarios</a></li>
+        <li class="breadcrumb-item active" style="color: #A11E29;">Lista de Usuarios</li>
+    </ol>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-users me-2"></i>Gestión de Usuarios
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    @Html.ActionLink("Crear Nuevo Usuario", "Create", null, new { @class = "btn btn-primary" })
+                </div>
+                <div class="col-md-6">
+                    <!-- Formulario de búsqueda con botón al lado y icono de lupa -->
+                    @using (Html.BeginForm("FiltrarPorNombre", "Usuario"))
+                    {
+                        <div class="input-group">
+                            <input type="text" name="nombre" id="buscarUsuario" class="form-control" placeholder="Buscar usuario..." value="@Request.QueryString["nombre"]">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i> <!-- Ícono de lupa -->
+                            </button>
+                            <a href="@Url.Action("UsuarioControl", "Usuario", new { mostrarInactivos = true })" class="btn btn-warning ms-2">
+                                <i class="fas fa-filter"></i> Ver Inactivos
+                            </a>
+                            <!-- Botón para volver (inicialmente oculto) -->
+                            <a href="@Url.Action("UsuarioControl", "Usuario")" class="btn btn-secondary ms-2 d-none" id="btnVolver">
+                                <i class="fas fa-undo-alt"></i> Volver
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="mb-4" style="color: #20409a;">Lista de Usuarios</h2>
+
+            <table id="tablaUsuarios" class="table table-bordered table-striped">
+                <thead>
+                    <tr style="background-color: #20409a; color: white;">
+                        <th>Identificador</th>
+                        <th>Nombre</th>
+                        <th>Correo Electrónico</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Fecha de Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+
+
+                    @foreach (var usuario in Model)
+                    {
+                        <tr>
+                            <td>@usuario.IdUsuario</td>
+                            <td>@usuario.Nombre</td>
+                            <td>@usuario.CorreoElectronico</td>
+                            <td>
+                                @if (usuario.IdRol == 1)
+                                {
+                                    @:AD <!-- SQL Server -->
+                                }
+                                else if (usuario.IdRol == 2)
+                                {
+                                    @:UG <!-- Oracle -->
+                                }
+                                else if (usuario.IdRol == 3)
+                                {
+                                    @:V
+                                }
+                                else if (usuario.IdRol == 4)
+                                {
+                                    @:G
+                                }
+                                else if (usuario.IdRol == 5)
+                                {
+                                    @:CB
+                                }
+                                else if (usuario.IdRol == 6)
+                                {
+                                    @:CTA
+                                }
+                                else
+                                {
+                                    @:ND <!-- No detectado -->
+                                }
+                            </td>
+                            <td>@(usuario.Estado ? "Activo" : "Inactivo")</td>
+                            <td>@usuario.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                            <td class="action-buttons">
+                                <a href="@Url.Action("Edit", "Usuario", new { data = usuario.EncryptedId })" class="btn btn-warning btn-sm">Editar</a>
+
+                                <button class="btn btn-secondary btn-sm btn-estado" onclick="confirmarCambioEstado(@usuario.IdUsuario, @(usuario.Estado ? "false" : "true"))">
+                                    @(usuario.Estado ? "Inactivar" : "Activar")
+                                </button>
+
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- Paginación -->
+            <div id="pagination" class="pagination"></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="confirmacionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmacionModalLabel">¡Atención!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Estás seguro de que quieres cambiar el estado de este usuario?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <a id="confirmarCambioEstadoBtn" class="btn btn-primary">Confirmar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmarCambioEstado(id, estado) {
+            var url = "/Usuario/CambiarEstado?id=" + id + "&estado=" + estado;
+            document.getElementById("confirmarCambioEstadoBtn").setAttribute("href", url);
+            var modal = new bootstrap.Modal(document.getElementById("confirmacionModal"));
+            modal.show();
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+    $(document).ready(function () {
+        var rowsPerPage = 10;
+        var rows = $("#table-body tr");
+        var totalRows = rows.length;
+        var totalPages = Math.ceil(totalRows / rowsPerPage);
+        var currentPage = 1;
+
+        function showPage(page) {
+            var start = (page - 1) * rowsPerPage;
+            var end = start + rowsPerPage;
+
+            rows.hide();
+            rows.slice(start, end).show();
+
+            currentPage = page;
+            updatePagination();
+        }
+
+        function updatePagination() {
+            var pagination = $("#pagination");
+            pagination.empty();
+
+            pagination.append('<ul class="pagination justify-content-center">');
+
+            if (currentPage > 1) {
+                pagination.append('<li class="page-item"><a class="page-link" href="#" id="prev">Anterior</a></li>');
+            } else {
+                pagination.append('<li class="page-item disabled"><a class="page-link" href="#" id="prev">Anterior</a></li>');
+            }
+
+            pagination.append('<li class="page-item"><a class="page-link" href="#" id="current-page">' + currentPage + '</a></li>');
+
+            if (currentPage < totalPages) {
+                pagination.append('<li class="page-item"><a class="page-link" href="#" id="next">Siguiente</a></li>');
+            } else {
+                pagination.append('<li class="page-item disabled"><a class="page-link" href="#" id="next">Siguiente</a></li>');
+            }
+
+            pagination.append('</ul>');
+
+            $("#prev").on("click", function () {
+                if (currentPage > 1) {
+                    showPage(currentPage - 1);
+                }
+            });
+
+            $("#next").on("click", function () {
+                if (currentPage < totalPages) {
+                    showPage(currentPage + 1);
+                }
+            });
+        }
+
+        showPage(1);
+        $(document).ready(function () {
+            var urlParams = new URLSearchParams(window.location.search);
+            var mostrarInactivos = urlParams.has('mostrarInactivos');
+
+            if (mostrarInactivos) {
+                $("#btnVolver").removeClass("d-none");
+            }
+
+            $("#btnVerInactivos").on("click", function () {
+                $("#btnVolver").removeClass("d-none");
+            });
+
+            $("#btnVolver").on("click", function () {
+                $(this).addClass("d-none");
+            });
+        });
+
+
+    });
+    // Tiempo de inactividad en milisegundos (30 segundos para prueba)
+    const tiempoExpiracion = 30 * 1000;
+
+    let temporizadorInactividad;
+    let alertaMostrada = false;
+
+    function mostrarAlertaExpirada() {
+        if (!alertaMostrada) {
+            alertaMostrada = true;
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Sesión expirada',
+                text: 'Tu sesión ha expirado por inactividad.',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: false,
+                allowEscapeKey: false
+            }).then(() => {
+                window.location.href = "/ValidarUsuario/Logout";
+            });
+        }
+    }
+
+    function resetearTemporizador() {
+        clearTimeout(temporizadorInactividad);
+        temporizadorInactividad = setTimeout(mostrarAlertaExpirada, tiempoExpiracion);
+    }
+
+    function detectarActividad() {
+        resetearTemporizador();
+    }
+
+    window.onload = resetearTemporizador;
+    document.onmousemove = detectarActividad;
+    document.onkeypress = detectarActividad;
+    document.onclick = detectarActividad;
+    document.onscroll = detectarActividad;
+</script>
+</body>
+</html>

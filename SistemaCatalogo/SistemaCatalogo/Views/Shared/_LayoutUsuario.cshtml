@@ -1,295 +1,180 @@
-﻿@{
-    var currentLang = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.ToLower();
-}
-
-<!DOCTYPE html>
-<html lang="@currentLang">
+﻿<!DOCTYPE html>
+<html>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - Continex</title>
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+    @Styles.Render("~/Content/Site2.css")
     @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
-
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            color: #222;
-        }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .navbar-custom {
-            transition: top 0.4s ease-in-out, background 0.3s;
-            background: rgba(255,255,255,0.2);
-            backdrop-filter: blur(4px);
-            padding: 15px 20px;
+        /* Overlay de carga */
+        #loading-overlay {
             position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            z-index: 1000;
+            height: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
         }
 
-        .navbar-hidden {
-            top: -100px !important;
-        }
-
-        .navbar-brand {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 12px;
-            background: rgba(255,255,255,0.25);
-            backdrop-filter: blur(4px);
-        }
-
-            .navbar-brand img {
-                height: 70px;
-                max-width: 100%;
-                transition: transform .3s, filter .3s;
-                filter: drop-shadow(0 0 3px rgba(0,0,0,0.6));
+            #loading-overlay.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none; /* Esto permite interactuar con la página */
             }
 
-                .navbar-brand img:hover {
-                    transform: scale(1.05);
-                    filter: drop-shadow(0 0 5px rgba(0,0,0,0.7));
+        /* Animación si quieres agregarla más adelante */
+        @@keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Navegación */
+        .logo-highlight {
+            border-radius: 20px;
+        }
+
+        .sb-topnav, .sb-sidenav, .sb-sidenav-footer {
+            background-color: #20409a !important;
+        }
+
+            .sb-sidenav .nav-link {
+                color: #f0f0f0 !important;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+                .sb-sidenav .nav-link:hover {
+                    color: #ffffff !important;
+                    background-color: #1e2a47;
+                    transform: scale(1.1);
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
                 }
 
-        .navbar-nav .nav-link {
-            color: #000 !important;
-            font-size: 1.2rem;
-            font-weight: bold;
-            padding: 12px 25px !important;
-            border-radius: 50px;
-            margin: 5px;
-            transition: all .3s;
-        }
-
-            .navbar-nav .nav-link:hover,
-            .navbar-nav .nav-link:focus,
-            .navbar-nav .nav-link.active {
-                background: #4f6d9b;
-                color: #fff !important;
-                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            }
-
-        .cart-icon {
-            font-size: 1.8rem;
-            color: #31408a;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-            .cart-icon:hover {
-                transform: scale(1.2);
-            }
-
-        .footer {
-            width: 100%;
-            background: #4f6d9b;
-            color: #fff;
-            padding: 60px 40px;
-            font-size: 1.3rem;
-            border-top-left-radius: 20px;
-            border-top-right-radius: 20px;
-            box-sizing: border-box;
-        }
-
-            .footer .footer-container {
-                max-width: 1400px;
-                margin: 0 auto;
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: space-between;
-                align-items: flex-start;
-                gap: 50px;
-            }
-
-            .footer img {
-                width: 300px;
-                height: auto;
-            }
-
-            .footer h3 {
-                margin-bottom: 25px;
-                font-size: 2rem;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .footer a {
-                color: #fff;
-                transition: all 0.3s;
-                padding: 5px 10px;
-                border-radius: 8px;
-            }
-
-                .footer a:hover {
-                    background: #fff;
-                    color: #4f6d9b !important;
+                .sb-sidenav .nav-link.active {
+                    color: #ffffff !important;
+                    background-color: #1e2a47;
                 }
 
-            .footer .social-icons {
-                display: flex;
-                gap: 30px;
-                font-size: 3rem;
+        #customUserMenu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 5px;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 10px;
+            z-index: 9999;
+        }
+
+            #customUserMenu .fw-bold {
+                font-size: 16px;
+                color: #333;
             }
 
-            .footer .footer-bottom {
-                text-align: center;
-                margin-top: 50px;
-                font-size: 1.2rem;
-                color: rgba(255,255,255,0.7);
-            }
-
-        @@media (max-width: 992px) {
-            .navbar-custom {
-                position: relative !important;
-                background: none !important;
-                padding: 0 15px !important;
-            }
-
-            .navbar-brand {
-                display: none !important;
-            }
-
-            .navbar-toggler {
-                border: none;
-                background: transparent;
-                color: #fff;
-            }
-
-            .navbar-toggler-icon {
-                background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%234f6d9b' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
-            }
-
-            .collapse.navbar-collapse {
-                position: relative;
-                top: 0;
-                right: 0;
+            #customUserMenu button {
                 width: 100%;
-                background: #fff;
-                padding: 15px 0;
-                display: none;
+                padding: 10px;
+                color: white;
+                border: none;
+                border-radius: 5px;
             }
 
-            .collapse.show {
-                display: block;
-            }
-
-            .navbar-nav {
-                flex-direction: column;
-                align-items: center;
-                gap: 15px;
-                margin: 0;
-            }
-
-                .navbar-nav .nav-link {
-                    font-size: 1.5rem;
-                    font-weight: 600;
-                    color: #222 !important;
+                #customUserMenu button:hover {
+                    background-color: #20409a;
                 }
-        }
     </style>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-custom" id="mainNavbar">
-        <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="@Url.Action("PaginaPrincipalCNT","PaginaPrincipalCNT")">
-                <img src="~/Content/img/Logo Continex 2019 CMYK-01 1.png" alt="Logo Empresa" />
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-                    aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarMenu">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        @Html.ActionLink("Ecommerce", "ECommerce", "ECommerce", null, new { @class = "nav-link" })
-                    </li>
-
-                    <li class="nav-item ms-3">
-                        <a href="@Url.Action("Carrito","Pedido")" class="cart-icon">
-                            <i class="bi bi-cart4"></i>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    @RenderSection("hero", required: false)
-
-    <div class="container-fluid px-0">
-        @RenderBody()
-    </div>
-
-    <footer class="footer">
-        <div class="footer-container">
-            <div>
-                <img src="~/Content/img/Continex_Correcciones_Landing_05m20_40-1024x235.png" alt="Logo Continex" />
-            </div>
-
-            <div>
-                <h3><i class="bi bi-geo-alt"></i> Contacto</h3>
-                <p><i class="bi bi-geo-alt"></i> Rohrmoser, San José, Costa Rica</p>
-                <p><i class="bi bi-envelope"></i> <a href="mailto:continexcloud@continex.net">continexcloud@continex.net</a></p>
-                <p><i class="bi bi-telephone"></i> 800 – Continex (2549-9000)</p>
-            </div>
-
-            <div>
-                <h3><i class="bi bi-share"></i> Síguenos</h3>
-                <div class="social-icons">
-                    <a href="https://cr.linkedin.com/company/continex-s-a-?trk=public_post_feed-actor-name" target="_blank">
-                        <i class="bi bi-linkedin"></i>
-                    </a>
-                    <a href="@("https://www.youtube.com/@continex1452")" target="_blank">
-                        <i class="bi bi-youtube"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            &copy; Todos los derechos reservados - Continex
-        </div>
-    </footer>
 
     @Scripts.Render("~/bundles/jquery")
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @Scripts.Render("~/bundles/bootstrap")
+</head>
+<body class="sb-nav-fixed">
+    <!-- Overlay de carga -->
+    <div id="loading-overlay">
+        <img src="@Url.Content("~/Content/Img/continex_logo_animation.gif")" alt="Cargando Continex" style="width: 150px; height: auto;" />
+    </div>
+
+    <!-- Navbar -->
+    <nav class="sb-topnav navbar navbar-expand navbar-dark">
+        <img src="~/Content/Img/Logo Continex 2019 RGB-02 1.png" class="logo-highlight" style="width: 160px; margin-left:10px;" alt="logo">
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+                <a class="nav-link" id="userDropdown" href="#" role="button">
+                    <i class="fas fa-user-circle"></i>
+                </a>
+                <div id="customUserMenu" class="dropdown-menu dropdown-menu-end text-center p-2">
+                    <div class="fw-bold"><i class="fas fa-user me-2"></i>@Session["NombreUsuario"]</div>
+                    <form action="@Url.Action("Logout", "ValidarUsuario")" method="post">
+                        <button type="submit" class="dropdown-item text-danger mt-2">Cerrar sesión</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar y contenido -->
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Gestión</div>
+                        <a class="nav-link" href="@Url.Action("EquipoAdmin","Equipo")">
+                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                            Dashboard de Equipos
+                        </a>
+                    </div>
+                </div>
+                <div class="sb-sidenav-footer">
+                    <div class="small">Sesión Iniciada como:</div>
+                    Administrator
+                </div>
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    </div>
+
     @RenderSection("scripts", required: false)
 
+    <!-- Scripts -->
     <script>
-        let lastScrollTop = 0;
-        const navbar = document.getElementById("mainNavbar");
+        // Ocultar overlay después de cargar la página
+        window.addEventListener('load', function () {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('hidden');
+        });
 
-        window.addEventListener("scroll", function () {
-            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        // Dropdown de usuario
+        document.addEventListener('DOMContentLoaded', function () {
+            const userDropdown = document.getElementById('userDropdown');
+            const customUserMenu = document.getElementById('customUserMenu');
 
-            if (window.innerWidth > 992) {
-                if (scrollTop > lastScrollTop) {
-                    navbar.classList.add("navbar-hidden");
-                } else {
-                    navbar.classList.remove("navbar-hidden");
+            userDropdown.addEventListener('click', function (e) {
+                e.preventDefault();
+                const isVisible = customUserMenu.style.display === 'block';
+                customUserMenu.style.display = isVisible ? 'none' : 'block';
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!userDropdown.contains(event.target) && !customUserMenu.contains(event.target)) {
+                    customUserMenu.style.display = 'none';
                 }
-                lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-            }
+            });
         });
     </script>
 </body>

@@ -13,6 +13,7 @@ using ClosedXML.Excel.Drawings;
 
 namespace SistemaCatalogo.Controllers
 {
+   // [Authorize(Roles = "Super Administrator")]
     public class ProformaController : Controller
     {
         private EquipoNegocio logicaEquipo = new EquipoNegocio();

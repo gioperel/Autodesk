@@ -1,0 +1,130 @@
+﻿@model List<SistemaCatalogo.Models.Equipos>
+@{
+    ViewBag.Title = "EquipmentControl";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
+    <style>
+        body { background-color: #f5f6fa; }
+        .card-header { background-color: #20409a; color: white; }
+        .status-card { height: 180px; color: white; cursor: pointer; transition: all 0.3s ease; }
+        .status-card:hover { transform: scale(1.03); }
+        .status-card.active { outline: 4px solid #ffc107; transform: scale(1.05); }
+        .back-arrow { display: none; cursor: pointer; color: #20409a; font-size: 1.3rem; transition: 0.3s; }
+        .back-arrow:hover { color: #8B8ABF; }
+        .table-container { min-height: 550px; transition: 0.3s ease; }
+        .table-responsive { overflow-x: auto; overflow-y: auto; }
+       @@media (max-width: 768px) { .status-card { margin-bottom: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="container-fluid mt-4">
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="#" style="color:#20409a;">Equipment</a></li>
+            <li class="breadcrumb-item active" style="color:#A11E29;">Equipment List</li>
+        </ol>
+
+        <!-- Filtro: In Warehouse Continex -->
+        <div class="row text-center mb-4 justify-content-center align-items-stretch" id="filterCards">
+            <div class="col-md-4 col-12">
+                <div class="card shadow-sm status-card" data-status="In Warehouse Continex" style="background-color:#1f3c88;">
+                    <div class="card-body d-flex flex-column justify-content-center">
+                        <i class="fas fa-warehouse fa-2x mb-2"></i>
+                        <h5>In Warehouse Continex</h5>
+                        <h2 class="fw-bold">@ViewBag.NumeroEnBodegaContinex</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-3">
+            <i class="fas fa-arrow-left back-arrow" id="backArrow"></i>
+        </div>
+
+        <!-- Equipment Table -->
+        <div class="card shadow-sm table-container">
+            <div class="card-header">
+                <i class="fas fa-cogs me-2"></i>Equipment Management
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="tablaEquipos" class="table table-striped table-bordered align-middle">
+                        <thead>
+                            <tr style="background-color:#20409a;color:white;">
+                                <th>ID</th>
+                                <th>Device Name</th>
+                                <th>Stock</th>
+                                <th>Model</th> 
+                                <th>Cost</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var equipo in Model.Where(e => e.Estado == "In Warehouse Continex"))
+                            {
+                                <tr>
+                                    <td>@equipo.IdEquipo</td>
+                                    <td>@equipo.NombreDispositivo</td>
+                                    <td>@equipo.StockDisponible</td>
+                                    <td>@equipo.Modelo</td>
+                                    <td>@equipo.Costo.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
+                                    <td>@equipo.Estado</td>
+                                    <td>
+                                        <a href="@Url.Action("Create", "Form", new { idEquipo = equipo.IdEquipo })"
+                                           class="btn btn-primary btn-sm me-1">
+                                            Form
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        var table;
+        $(document).ready(function () {
+            table = $('#tablaEquipos').DataTable({
+                "pageLength": 10,
+                "lengthChange": false,
+                "order": [[0, 'desc']]
+            });
+
+            $('.status-card').click(function () {
+                var estado = $(this).data('status');
+                $('.status-card').removeClass('active');
+                $(this).addClass('active');
+                $('#backArrow').fadeIn(300);
+                table.column(10).search(estado).draw();
+            });
+
+            $('#backArrow').click(function () {
+                table.column(10).search('').draw();
+                $('.status-card').removeClass('active');
+                $('#backArrow').fadeOut(300);
+            });
+        });
+    </script>
+</body>
+</html>

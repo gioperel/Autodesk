@@ -8,6 +8,9 @@
 @using (Html.BeginForm("Create", "Form", FormMethod.Post))
 {
     @Html.AntiForgeryToken()
+  
+    @Html.HiddenFor(m => m.IdEquipo)
+
 
     <div class="modal-container">
         <div class="modal-dialog">
@@ -70,7 +73,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" onclick="window.location.href='@Url.Action("Equipo", "Equipo")'">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="window.location.href='@Url.Action("EquipouUser", "Equipo")'">Cancel</button>
                     <button type="submit" class="btn btn-success">Create</button>
                 </div>
             </div>

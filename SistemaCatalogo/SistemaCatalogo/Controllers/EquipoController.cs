@@ -17,6 +17,7 @@ namespace SistemaCatalogo.Controllers
         private EquipoNegocio logicaEquipo = new EquipoNegocio();
 
         // GET: Equipo
+       //[Authorize(Roles = "Super Administrator")]
         public ActionResult Equipo(string estado = null)
         {
             // Obtener conteos
@@ -56,8 +57,11 @@ namespace SistemaCatalogo.Controllers
             return View(equipos);
         }
 
+       
+
+
         // GET: Equipo/Create
-      
+
         public ActionResult Create()
         {
             return View();
@@ -220,7 +224,87 @@ namespace SistemaCatalogo.Controllers
             var dt = logicaEquipo.ContarPorEstado();
             return Json(dt, JsonRequestBehavior.AllowGet);
         }
-       
+
+        // GET: Equipo
+    // [Authorize(Roles = "Administrator")]
+        public ActionResult EquipoAdmin(string estado = null)
+        {
+            // Obtener conteos
+            var dtConteo = logicaEquipo.ContarPorEstado();
+
+            ViewBag.NumeroEnBodegaContinex = dtConteo.Rows[0]["NumeroEnBodegaContinex"];
+            ViewBag.NumeroEnCamino = dtConteo.Rows[0]["NumeroEnCamino"];
+            ViewBag.NumeroEntregados = dtConteo.Rows[0]["NumeroEntregados"];
+
+            // Obtener equipos según estado
+            DataTable dtEquipos;
+            if (!string.IsNullOrEmpty(estado))
+                dtEquipos = logicaEquipo.ObtenerPorEstado(estado);
+            else
+                dtEquipos = logicaEquipo.ObtenerTodos();
+
+            List<Equipos> equipos = new List<Equipos>();
+            foreach (DataRow row in dtEquipos.Rows)
+            {
+                equipos.Add(new Equipos
+                {
+                    IdEquipo = Convert.ToInt32(row["IdEquipo"]),
+                    NumeroParte = row["NumeroParte"].ToString(),
+                    NombreDispositivo = row["NombreDispositivo"].ToString(),
+                    StockDisponible = Convert.ToInt32(row["StockDisponible"]),
+                    PO = row["PO"].ToString(),
+                    CantidadPO = Convert.ToInt32(row["CantidadPO"]),
+                    FechaPO = Convert.ToDateTime(row["FechaPO"]),
+                    Modelo = row["Modelo"].ToString(),
+                    NumeroSerie = row["NumeroSerie"].ToString(),
+                    Costo = Convert.ToDecimal(row["Costo"]),
+                    Estado = row["Estado"].ToString(),
+                    Marca = row["Marca"]?.ToString()
+                });
+            }
+
+            return View(equipos);
+        }
+
+      
+        public ActionResult EquipouUser(string estado = null)
+        {
+            // Obtener conteos
+            var dtConteo = logicaEquipo.ContarPorEstado();
+
+            ViewBag.NumeroEnBodegaContinex = dtConteo.Rows[0]["NumeroEnBodegaContinex"];
+            ViewBag.NumeroEnCamino = dtConteo.Rows[0]["NumeroEnCamino"];
+            ViewBag.NumeroEntregados = dtConteo.Rows[0]["NumeroEntregados"];
+
+            // Obtener equipos según estado
+            DataTable dtEquipos;
+            if (!string.IsNullOrEmpty(estado))
+                dtEquipos = logicaEquipo.ObtenerPorEstado(estado);
+            else
+                dtEquipos = logicaEquipo.ObtenerTodos();
+
+            List<Equipos> equipos = new List<Equipos>();
+            foreach (DataRow row in dtEquipos.Rows)
+            {
+                equipos.Add(new Equipos
+                {
+                    IdEquipo = Convert.ToInt32(row["IdEquipo"]),
+                    NumeroParte = row["NumeroParte"].ToString(),
+                    NombreDispositivo = row["NombreDispositivo"].ToString(),
+                    StockDisponible = Convert.ToInt32(row["StockDisponible"]),
+                    PO = row["PO"].ToString(),
+                    CantidadPO = Convert.ToInt32(row["CantidadPO"]),
+                    FechaPO = Convert.ToDateTime(row["FechaPO"]),
+                    Modelo = row["Modelo"].ToString(),
+                    NumeroSerie = row["NumeroSerie"].ToString(),
+                    Costo = Convert.ToDecimal(row["Costo"]),
+                    Estado = row["Estado"].ToString(),
+                    Marca = row["Marca"]?.ToString()
+                });
+            }
+
+            return View(equipos);
+        }
 
 
     }

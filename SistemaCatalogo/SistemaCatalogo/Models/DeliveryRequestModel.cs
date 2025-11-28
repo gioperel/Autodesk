@@ -19,6 +19,10 @@ namespace SistemaCatalogo.Models
         public string DeliveryNote { get; set; }
         public DeliveryRequestModel Request { get; set; }
         public Equipos Equipo { get; set; }
+        
+        public int? IdEquipo { get; set; }
     }
+
+
 
 }

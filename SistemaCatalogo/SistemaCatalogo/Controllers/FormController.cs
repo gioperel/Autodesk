@@ -87,18 +87,70 @@ public ActionResult Index()
             return View(model);
         }
 
-        public ActionResult Create()
+        public ActionResult Create(int idEquipo)  // <- no nullable
         {
-            return View();
+            // Traer datos del equipo
+            var dt = negocio.ObtenerDatosEquipo(idEquipo);
+
+            if (dt.Rows.Count == 0)
+            {
+                ViewBag.MensajeError = "Equipo no encontrado.";
+                return RedirectToAction("Equipo", "Equipo");
+            }
+
+            DataRow row = dt.Rows[0];
+
+            var model = new DeliveryRequestModel
+            {
+                IdEquipo = Convert.ToInt32(row["IdEquipo"]),
+                Equipo = new Equipos
+                {
+                    IdEquipo = Convert.ToInt32(row["IdEquipo"]),
+                    NombreDispositivo = row["NombreDispositivo"].ToString(),
+                    PO = row["PO"].ToString(),
+                    Marca = row["Marca"].ToString()
+                },
+                ReplacementPO = row["PO"].ToString(),
+                RequestedModel = row["Marca"].ToString(),
+                        // Asignar fecha de hoy automáticamente
+        RequestedDeliveryDate = DateTime.Now.Date
+            };
+
+            return View(model);
         }
 
-        // ====================== POST CREATE =============================
+
+
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(DeliveryRequestModel model)
         {
             try
+
             {
+                if (!ModelState.IsValid)
+                    return View(model);
+
+                // Si por algún motivo viene nulo, asignar fecha de hoy
+                if (!model.RequestedDeliveryDate.HasValue)
+                    model.RequestedDeliveryDate = DateTime.Now.Date;
+
+                if (!model.IdEquipo.HasValue)
+                {
+                    ViewBag.MensajeError = "Debe seleccionar un equipo.";
+                    return View(model);
+                }
+
+                string resultadoStock = negocio.ActualizarStock(model.IdEquipo.Value, model.Quantity ?? 0);
+
+                if (resultadoStock != "OK")
+                {
+                    ViewBag.MensajeError = resultadoStock; 
+                    return View(model);
+                }
+
                 if (!ModelState.IsValid)
                     return View(model);
 
@@ -115,14 +167,13 @@ public ActionResult Index()
                     model.DeliveryNote
                 );
 
-                // ======================= GENERAR PDF ==========================
+
                 byte[] pdfBytes;
                 using (MemoryStream ms = new MemoryStream())
                 {
                     Document doc = new Document(PageSize.A4, 40, 40, 80, 60);
                     PdfWriter writer = PdfWriter.GetInstance(doc, ms);
 
-                    // Header y footer
                     string headerImgPath = Server.MapPath("~/Content/img/Parte de arriba del encabezado .jpg");
                     string footerImgPath = Server.MapPath("~/Content/img/Parte de abajo del encabezado .jpg");
 
@@ -133,7 +184,6 @@ public ActionResult Index()
 
                     doc.Open();
 
-                    // ---------------- TÍTULO ----------------
                     Font titleFont;
                     try
                     {
@@ -153,7 +203,7 @@ public ActionResult Index()
                     };
                     doc.Add(title);
 
-                    // ---------------- FECHA ----------------
+               
                     Font dateFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, new BaseColor(49, 64, 138));
 
                     Paragraph date = new Paragraph(DateTime.Now.ToString("dd/MM/yyyy"), dateFont)
@@ -163,7 +213,6 @@ public ActionResult Index()
                     };
                     doc.Add(date);
 
-                    // ---------------- INFORMACIÓN ----------------
                     Font labelFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 11);
                     Font valueFont = FontFactory.GetFont(FontFactory.HELVETICA, 11);
 
@@ -195,12 +244,16 @@ public ActionResult Index()
                     pdfBytes = ms.ToArray();
                 }
 
-                // ======================= ENVIAR CORREO ==========================
+           
                 using (var mail = new MailMessage())
                 {
                     mail.From = new MailAddress("jobandor@continex.net");
                     mail.To.Add("jobandor@continex.net");
                     mail.CC.Add("jobando@continex.net");
+                    //mail.CC.Add("jsalas@continex.net");
+                    //mail.CC.Add("jsalas@continex.net");
+                    //mail.CC.Add("jsalas@continex.net");
+                    //mail.CC.Add("jsalas@continex.net");
                     mail.Subject = "Drop Ship Order Request to Continex (Warehousing)";
 
                     // Cuerpo HTML
@@ -281,7 +334,7 @@ public ActionResult Index()
                     }
                 }
 
-                return RedirectToAction("Equipo", "Equipo");
+                return RedirectToAction("EquipouUser", "Equipo");
             }
             catch (Exception ex)
             {

@@ -1,0 +1,151 @@
+﻿@model SistemaCatalogo.Models.Usuarios
+
+@{
+    ViewBag.Title = "Crear Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="modal-container">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Encabezado azul -->
+            <div class="modal-header">
+                <h4 class="modal-title">Crear Usuario</h4>
+            </div>
+
+            <div class="modal-body">
+                @using (Html.BeginForm("Create", "Usuario", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    <!-- Muestra errores generales de ModelState -->
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Nombre, "Nombre completo")
+                    @Html.TextBoxFor(model => model.Nombre, new { @class = "form-control", required = "required" })
+                    @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-danger" })
+                </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CorreoElectronico, "Correo electrónico")
+                        @Html.TextBoxFor(model => model.CorreoElectronico, new { @class = "form-control", type = "email", required = "required" })
+                        @Html.ValidationMessageFor(model => model.CorreoElectronico, "", new { @class = "text-danger" }) <!-- Aquí se muestra el error del correo -->
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Contrasenia, "Contraseña")
+                        @Html.PasswordFor(model => model.Contrasenia, new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(model => model.Contrasenia, "", new { @class = "text-danger" }) <!-- Aquí se muestra el error de la contraseña -->
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("Rol de usuario")
+                        @Html.DropDownListFor(model => model.IdRol, (IEnumerable<SelectListItem>)ViewBag.Roles, "Seleccione un rol", new { @class = "form-control" })
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" onclick="window.location.href='@Url.Action("UsuarioControl", "Usuario")'">Cancelar</button>
+                        <button type="submit" class="btn btn-success">Guardar</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        position: relative;
+    }
+
+        body::before {
+            content: "";
+            background: url('/Content/img/Logo Continex 2019 CMYK-01 1.png') no-repeat center center;
+            background-size: contain;
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            top: 25%;
+            left: 30%;
+            opacity: 0.5;
+        }
+
+    .modal-container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100vh;
+    }
+
+    .modal-dialog {
+        max-width: 500px;
+        background: #D3D3D3;
+        border-radius: 10px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        z-index: 2;
+        padding: 20px;
+    }
+
+    .modal-header {
+        background-color: #20409a;
+        color: #FFFFFF;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .btn-danger {
+        background-color: #A11E29;
+        border: none;
+    }
+
+    .btn-success {
+        background-color: #20409a;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #8B8ABF;
+        }
+
+    .form-control {
+        border: 1px solid #20409a;
+        border-radius: 5px;
+    }
+
+    .text-danger {
+        font-size: 14px;
+    }
+     /* 🌟 Diseño Responsivo */
+    @@media (max-width: 600px) {
+        .modal-dialog {
+            max-width: 100%;
+        }
+
+        .modal-footer {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-danger, .btn-success {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+</style>
