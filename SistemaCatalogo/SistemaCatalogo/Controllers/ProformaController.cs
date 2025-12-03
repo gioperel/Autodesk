@@ -107,7 +107,7 @@ namespace SistemaCatalogo.Controllers
                     Font dateFont = FontFactory.GetFont(FontFactory.HELVETICA, 14, new BaseColor(49, 64, 138));
 
 
-                    Paragraph title = new Paragraph("Equipment Proforma", titleFont)
+                    Paragraph title = new Paragraph("Purchase Order", titleFont)
                     {
                         Alignment = Element.ALIGN_CENTER,
                         SpacingBefore = (pageHeight / 2) - 100
@@ -210,7 +210,7 @@ namespace SistemaCatalogo.Controllers
                     doc.Add(table);
 
                     doc.Close();
-                    return File(ms.ToArray(), "application/pdf", "PROFORMA.pdf");
+                    return File(ms.ToArray(), "application/pdf", "Purchase Order.pdf");
                 }
             }
 
