@@ -177,26 +177,47 @@
                                 <th>Model</th>
                                 <th>Serial</th>
                                 <th>Cost</th>
+                                <th>Condition</th>
                                 <th>Status</th>
                                 <th>Actions</th>
+                                <th>Proof of Delivery</th>
+                            </tr>
+                            <tr style="background-color:#20409a;color:white;">
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th><select><option value="">All</option></select></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th>
+                                    <select><option value="">All</option></select>
+                                </th>
+                                <th></th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var equipo in Model)
                             {
                                 <tr>
-                                    <td>@equipo.IdEquipo</td>
+                                    <td>@equipo.IdVisual</td>
                                     <td>@equipo.NombreDispositivo</td>
                                     <td>@equipo.NumeroParte</td>
                                     <td>@equipo.StockDisponible</td>
+                                    <td>@equipo.PO</td>
 
                                     <!-- Aquí el cambio -->
-                                    <td>
-                                        <a href="@Url.Action("Index", "Proforma", new { id = equipo.IdEquipo })"
-                                           style="color:#20409a; text-decoration:none; font-weight:600;">
-                                            @equipo.PO
-                                        </a>
-                                    </td>
+                                    @*<td>
+            <a href="@Url.Action("Index", "Proforma", new { id = equipo.IdEquipo })"
+               style="color:#20409a; text-decoration:none; font-weight:600;">
+                @equipo.PO
+            </a>
+        </td>*@
 
 
                                     <td>@equipo.CantidadPO</td>
@@ -204,6 +225,7 @@
                                     <td>@equipo.Modelo</td>
                                     <td>@equipo.NumeroSerie</td>
                                     <td>@equipo.Costo.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
+                                    <td>@equipo.Condicion</td>
                                     <td>@equipo.Estado</td>
                                     <td>
                                         <a href="@Url.Action("Edit", "Equipo", new { id = equipo.IdEquipo })"
@@ -222,6 +244,45 @@
                                                 onclick="abrirModalEstado(@equipo.IdEquipo, '@equipo.Estado')">
                                             Change
                                         </button>
+
+
+
+
+                                    </td>
+
+                                    <td>
+                                        @if (string.IsNullOrEmpty(equipo.ArchivosEntrega) && equipo.Estado == "Delivered")
+                                        {
+                                            @*<form action="@Url.Action("SubirEntrega", "Equipo")"
+                      method="post" enctype="multipart/form-data" style="display:inline;">
+                    <input type="hidden" name="idEquipo" value="@equipo.IdEquipo" />
+                    <input type="file" name="archivo" style="display:none;"
+                           onchange="this.form.submit();" />
+                    <button type="button" class="btn btn-warning btn-sm me-1"
+                            onclick="$(this).prev().trigger('click')">
+                        Upload
+                    </button>
+                </form>*@
+                                            <form action="@Url.Action("SubirEntrega", "Equipo")"
+                                                  method="post" enctype="multipart/form-data" style="display:inline;">
+
+                                                <input type="hidden" name="idEquipo" value="@equipo.IdEquipo" />
+
+                                                <input type="file" name="archivo" style="display:none;"
+                                                       onchange="this.form.submit();" />
+
+                                                <button type="button"
+                                                        class="btn btn-sm"
+                                                        style="background-color:#1f3c88; color:white;"
+                                                        onclick="$(this).prev().trigger('click')">
+                                                    Upload
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+
+                                        }
                                     </td>
 
                                 </tr>
@@ -272,6 +333,7 @@
             table = $('#tablaEquipos').DataTable({
                 "pageLength": 10,
                 "lengthChange": false,
+                "orderCellsTop": true,
                 "order": [[0, 'desc']]
             });
 
@@ -281,15 +343,41 @@
                 $('.status-card').removeClass('active');
                 $(this).addClass('active');
                 $('#backArrow').fadeIn(300);
-                table.column(10).search(estado).draw();
+                table.column(11).search(estado).draw();
             });
 
             // Botón de volver
             $('#backArrow').click(function () {
-                table.column(10).search('').draw();
+                table.column(11).search('').draw();
                 $('.status-card').removeClass('active');
                 $('#backArrow').fadeOut(300);
             });
+
+
+            /*---------------------------------------------*/
+            /*Esto es nuevo lo agregó gperez 14042026*/
+
+            // Poblar los selects con valores únicos de cada columna
+            table.columns().every(function (colIndex) {
+                var column = this;
+                var select = $('thead tr:eq(1) th').eq(colIndex).find('select');
+
+                if (select.length) {
+                    column.data().unique().sort().each(function (val) {
+                        if (val !== '') {
+                            select.append('<option value="' + val + '">' + val + '</option>');
+                        }
+                    });
+
+                    // Aplicar filtro usando la API de DataTables
+                    select.on('change', function () {
+                        var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                        column.search(val ? '^' + val + '$' : '', true, false).draw();
+                    });
+                }
+            });
+
+            /*---------------------------------------------*/
         });
 
         function abrirModalEstado(id, estadoActual) {
@@ -304,6 +392,11 @@
             var url = `/Equipo/CambiarEstadoEquipo?idEquipo=${idSeleccionado}&nuevoEstado=${nuevoEstado}`;
             window.location.href = url;
         });
+
+        
+
     </script>
+
+   
 </body>
 </html>

@@ -34,7 +34,9 @@ namespace Models
 
         public string Marca { get; set; }
 
-      
+        public string Condicion { get; set; } //Agregado GPEREZ 08_04_2026 (Almacenar Condición: NUEVO, USADO)
+
+
 
     }
 }

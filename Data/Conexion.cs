@@ -14,11 +14,17 @@ namespace Data
         {
             public static string cn
             {
-                get
+                get//Conexion local
                 {
-             
-                return @"Data Source=CNT-JOBANDO\SQLEXPRESS;Initial Catalog=Autodesk;User ID=sa;Password=G10p3r3l;";
+
+                    return @"Data Source=CNTCR-GPEREZ\SQLEXPRESS;Initial Catalog=Autodesk;User ID=sa;Password=G10p3r3l;";
                 }
+                //get //conexion Server
+                //{
+
+                //    return @"Data Source=WIN-6N5SV5KQ95O;Initial Catalog=Autodesk;User ID=sa;Password=Conti2025$;";
+                //}
+
             }
         }
     }

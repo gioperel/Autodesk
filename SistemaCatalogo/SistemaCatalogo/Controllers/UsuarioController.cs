@@ -13,11 +13,10 @@ using SistemaCatalogo.Models;
 
 namespace SistemaCatalogo.Controllers
 {
-    //[Authorize(Roles = "Super Administrator")]
     public class UsuarioController : Controller
     {
         private Usuario_Logica logicaUsuario = new Usuario_Logica();
-
+        [Authorize(Roles = "Super Administrator")]
         public ActionResult UsuarioControl(bool mostrarInactivos = false)
         {
             DataTable dtUsuarios;
@@ -190,7 +189,8 @@ namespace SistemaCatalogo.Controllers
                 ModelState.AddModelError("Nombre", "El nombre solo puede contener letras y espacios.");
             }
 
-            if (!Regex.IsMatch(usuario.CorreoElectronico, @"^[a-zA-Z0-9._%+-]+@continex\.net$"))
+            //if (!Regex.IsMatch(usuario.CorreoElectronico, @"^[a-zA-Z0-9._%+-]+@continex\.net$"))
+            if (!Regex.IsMatch(usuario.CorreoElectronico, @"^[a-zA-Z0-9._%+-]+@(continex\.net|autodesk\.com)$"))
             {
                 ModelState.AddModelError("CorreoElectronico", "Formato de correo no válido.");
             }

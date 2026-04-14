@@ -72,8 +72,28 @@
                     </div>
                 </div>
 
+
+                @{
+                    var rol = Session["IdRol"] != null ? Session["IdRol"].ToString() : "";
+                    string cancelUrl;
+
+                    if (rol == "1")
+                    {
+                        cancelUrl = Url.Action("Equipo", "Equipo");
+                    }
+                    else if (rol == "2")
+                    {
+                        cancelUrl = Url.Action("EquipoAdmin", "Equipo");
+                    }
+                    else
+                    {
+                        cancelUrl = Url.Action("EquipouUser", "Equipo");
+                    }
+                }
+
+              
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" onclick="window.location.href='@Url.Action("EquipouUser", "Equipo")'">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="window.location.href='@cancelUrl'">Cancel</button>
                     <button type="submit" class="btn btn-success">Create</button>
                 </div>
             </div>

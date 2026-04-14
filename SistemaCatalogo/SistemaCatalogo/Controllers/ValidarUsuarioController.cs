@@ -17,12 +17,14 @@ namespace SistemaCatalogo.Controllers
         private ValidarUsuario_logica logicaUsuario = new ValidarUsuario_logica();
 
         // GET: Login
+
         public ActionResult Login()
         {
             return View();
         }
 
         [HttpPost]
+        // [ValidateAntiForgeryToken]
         public ActionResult Login(Usuarios usuario)
         {
             if (string.IsNullOrEmpty(usuario.CorreoElectronico) || string.IsNullOrEmpty(usuario.Contrasenia))
@@ -33,9 +35,14 @@ namespace SistemaCatalogo.Controllers
 
             string correo = usuario.CorreoElectronico;
             string patronCorreo = @"^[a-zA-Z0-9@.]+$";
-            if (!Regex.IsMatch(correo, patronCorreo) || !correo.Contains("@") || !correo.EndsWith("continex.net"))
+            //if (!Regex.IsMatch(correo, patronCorreo) || !correo.Contains("@") || !correo.EndsWith("continex.net") || !correo.EndsWith("@autodesk.com"))
+            //{
+            if (!Regex.IsMatch(correo, patronCorreo) ||
+    !correo.Contains("@") ||
+    (!correo.EndsWith("@continex.net", StringComparison.OrdinalIgnoreCase) &&
+     !correo.EndsWith("@autodesk.com", StringComparison.OrdinalIgnoreCase)))
             {
-                ViewBag.Error = "Correo inválido. Debe ser del dominio 'continex.net'.";
+                ViewBag.Error = "Correo inválido. Debe ser del dominio 'continex.net' o '@autodesk.com'.";
                 return View();
             }
 
@@ -77,13 +84,15 @@ namespace SistemaCatalogo.Controllers
                     1,
                     usuario.CorreoElectronico,
                     DateTime.Now,
-                    DateTime.Now.AddMinutes(3),
+                    DateTime.Now.AddMinutes(10),
                     false,
                     rolNombre,
                     FormsAuthentication.FormsCookiePath
                 );
                 string encryptedTicket = FormsAuthentication.Encrypt(ticket);
                 HttpCookie authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket);
+                System.Diagnostics.Debug.WriteLine("COOKIE CREADA: " + encryptedTicket);
+
                 Response.Cookies.Add(authCookie);
 
                 switch (idRol)

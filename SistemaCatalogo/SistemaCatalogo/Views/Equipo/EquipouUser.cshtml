@@ -61,24 +61,39 @@
                     <table id="tablaEquipos" class="table table-striped table-bordered align-middle">
                         <thead>
                             <tr style="background-color:#20409a;color:white;">
+
                                 <th>ID</th>
                                 <th>Device Name</th>
                                 <th>Stock</th>
-                                <th>Model</th> 
+                                <th>Model</th>
                                 <th>Cost</th>
+                                <th>Condition</th>
                                 <th>Status</th>
                                 <th>Actions</th>
+                            </tr>
+                            <tr style="background-color:#20409a;color:white;">
+
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th><select><option value="">All</option></select></th>
+                                <th></th>
+                                <th></th>
+                                <th><select><option value="">All</option></select></th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var equipo in Model.Where(e => e.Estado == "In Warehouse Continex"))
                             {
                                 <tr>
-                                    <td>@equipo.IdEquipo</td>
+                                    <td>@equipo.IdVisual</td>
+
                                     <td>@equipo.NombreDispositivo</td>
                                     <td>@equipo.StockDisponible</td>
                                     <td>@equipo.Modelo</td>
                                     <td>@equipo.Costo.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
+                                    <td>@equipo.Condicion</td>
                                     <td>@equipo.Estado</td>
                                     <td>
                                         <a href="@Url.Action("Create", "Form", new { idEquipo = equipo.IdEquipo })"
@@ -108,6 +123,7 @@
             table = $('#tablaEquipos').DataTable({
                 "pageLength": 10,
                 "lengthChange": false,
+                "orderCellsTop": true,
                 "order": [[0, 'desc']]
             });
 
@@ -116,14 +132,40 @@
                 $('.status-card').removeClass('active');
                 $(this).addClass('active');
                 $('#backArrow').fadeIn(300);
-                table.column(10).search(estado).draw();
+                table.column(6).search(estado).draw();
             });
 
             $('#backArrow').click(function () {
-                table.column(10).search('').draw();
+                table.column(6).search('').draw();
                 $('.status-card').removeClass('active');
                 $('#backArrow').fadeOut(300);
             });
+
+            /*---------------------------------------------*/
+            /*Esto es nuevo lo agregó gperez 14042026*/
+
+            // Poblar los selects con valores únicos de cada columna
+            table.columns().every(function (colIndex) {
+                var column = this;
+                var select = $('thead tr:eq(1) th').eq(colIndex).find('select');
+
+                if (select.length) {
+                    column.data().unique().sort().each(function (val) {
+                        if (val !== '') {
+                            select.append('<option value="' + val + '">' + val + '</option>');
+                        }
+                    });
+
+                    // Aplicar filtro usando la API de DataTables
+                    select.on('change', function () {
+                        var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                        column.search(val ? '^' + val + '$' : '', true, false).draw();
+                    });
+                }
+            });
+
+            /*---------------------------------------------*/
+
         });
     </script>
 </body>

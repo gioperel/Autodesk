@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - My ASP.NET Application</title>
+    <title>@ViewBag.Title</title>
     @Styles.Render("~/Content/Site2.css")
     @Styles.Render("~/Content/css")
     <style>
@@ -129,19 +129,49 @@
                 <div class="sb-sidenav-menu">
                     <div class="nav">
                         <div class="sb-sidenav-menu-heading">Gestión</div>
-                        <a class="nav-link" href="@Url.Action("Equipo","Equipo")">
+
+                        @{
+                            var rol = Session["IdRol"] != null ? Session["IdRol"].ToString() : "";
+                            string equipoUrl;
+
+                            if (rol == "1")
+                            {
+                                equipoUrl = Url.Action("Equipo", "Equipo", new { area = "" });
+                            }
+                            else if (rol == "2")
+                            {
+                                equipoUrl = Url.Action("EquipoAdmin", "Equipo", new { area = "" });
+                            }
+                            else
+                            {
+                                equipoUrl = Url.Action("EquipouUser", "Equipo", new { area = "" });
+                            }
+                        }
+
+
+                        <a class="nav-link" href=@equipoUrl>
                             <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
                             Dashboard de Equipos
                         </a>
-                        <a class="nav-link" href="@Url.Action("UsuarioControl","Usuario")">
-                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
-                            Usuarios
-                        </a>
+                        @if (Session["RolNombre"] != null && Session["RolNombre"].ToString() == "Super Administrator")
+                        {
+                            <a class="nav-link" href="@Url.Action("UsuarioControl","Usuario")">
+                                <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                                Usuarios
+                            </a>
+                        }
+                        <!--
+                            <a class="nav-link" href="@Url.Action("UsuarioControl","Usuario")">
+                                <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                                Usuarios
+                            </a>
+                            -->
+
                     </div>
                 </div>
                 <div class="sb-sidenav-footer">
                     <div class="small">Sesión Iniciada como:</div>
-                    Super Administrator
+                    @Session["RolNombre"]
                 </div>
             </nav>
         </div>

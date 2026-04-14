@@ -72,7 +72,7 @@ namespace Data
 
             }
         }
-              public DataTable ObtenerDetalle(int idEquipo)
+        public DataTable ObtenerDetalle(int idEquipo)
         {
             using (SqlConnection oconexion = new SqlConnection(Conexion.cn))
             {

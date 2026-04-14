@@ -9,7 +9,7 @@ namespace Logica
     public class EquipoNegocio
     {
         private Equipo_Data _Data = new Equipo_Data();
-
+        private EquiposPDF_Data _pdfData = new EquiposPDF_Data();
         public int CrearEquipo(
         string nombreDispositivo,
         string numeroParte,
@@ -22,6 +22,7 @@ namespace Logica
         decimal costo,
         string estado,
         string marca = null,
+        string condicion = null, //Agregado GPEREZ 08_04_2026 almacena condicion: nuevo, usado
         byte[] imagenPrincipal = null,
         byte[] imagen2 = null,
         byte[] imagen3 = null,
@@ -39,6 +40,7 @@ namespace Logica
                 costo,
                 estado,
                 marca,
+                condicion, //Agregado GPEREZ 08_04_2026 almacena condicion: nuevo, usado
                 imagenPrincipal,
                 imagen2,
                 imagen3,
@@ -47,10 +49,10 @@ namespace Logica
         }
 
         public int EditarEquipo(int idEquipo, string nombreDispositivo, string numeroParte, int stockDisponible, string po,
-            int cantidadPO, DateTime fechaPO, string modelo, string numeroSerie, decimal costo, string estado, string marca = null)
+            int cantidadPO, DateTime fechaPO, string modelo, string numeroSerie, decimal costo, string estado, string marca = null, string condicion = null)
         {
             return _Data.EditarEquipo(idEquipo, nombreDispositivo, numeroParte, stockDisponible, po, cantidadPO,
-                                      fechaPO, modelo, numeroSerie, costo, estado, marca);
+                                      fechaPO, modelo, numeroSerie, costo, estado, marca, condicion);
         }
 
 
@@ -83,5 +85,16 @@ namespace Logica
         {
             return _Data.ContarPorEstado();
         }
+        public int GuardarPDF(int idEquipo, string nombreArchivo, string generadoPor)
+        {
+            return _Data.GuardarPDF(idEquipo, nombreArchivo, generadoPor);
+        }
+
+      
+        public DataTable ObtenerPDFsPorEquipo(int idEquipo)
+        {
+            return _Data.ObtenerPDFsPorEquipo(idEquipo);
+        }
+
     }
 }

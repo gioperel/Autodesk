@@ -12,13 +12,20 @@ using iTextSharp.text.pdf;
 using Logica;
 using SistemaCatalogo.Models;
 using System.Globalization;
+using Microsoft.Ajax.Utilities;
 
 namespace SistemaCatalogo.Controllers
 {
+
+
     public class FormController : Controller
     {
+
+
         private FormNegocio negocio = new FormNegocio();
 
+
+        [Authorize(Roles = "General User,Administrator,Super Administrator")]
         public ActionResult Form(int idEquipo)
         {
             var dt = negocio.ObtenerDatosEquipo(idEquipo);
@@ -29,6 +36,7 @@ namespace SistemaCatalogo.Controllers
             // Mapear DataTable a Model local
             var equipoModel = new Equipos
             {
+                IdVisual = Convert.ToInt32(dt.Rows[0]["IdVisual"]), // 👈 nuevo
                 IdEquipo = Convert.ToInt32(dt.Rows[0]["IdEquipo"]),
                 PO = dt.Rows[0]["PO"].ToString(),
                 Marca = dt.Rows[0]["Marca"].ToString()
@@ -36,10 +44,11 @@ namespace SistemaCatalogo.Controllers
 
             return View(equipoModel);
         }
-    
 
 
-public ActionResult Index()
+        [Authorize(Roles = "General User,Administrator,Super Administrator")]
+
+        public ActionResult Index()
         {
             DataTable dt = negocio.ObtenerTodos();
             List<DeliveryRequestModel> lista = new List<DeliveryRequestModel>();
@@ -87,6 +96,7 @@ public ActionResult Index()
             return View(model);
         }
 
+        [Authorize(Roles = "General User,Administrator,Super Administrator")]
         public ActionResult Create(int idEquipo)  // <- no nullable
         {
             // Traer datos del equipo
@@ -125,6 +135,8 @@ public ActionResult Index()
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "General User,Administrator,Super Administrator")]
+
         public ActionResult Create(DeliveryRequestModel model)
         {
             try
@@ -247,10 +259,11 @@ public ActionResult Index()
            
                 using (var mail = new MailMessage())
                 {
-                    mail.From = new MailAddress("jobandor@continex.net");
-                    mail.To.Add("jobandor@continex.net");
-                    mail.CC.Add("jobando@continex.net");
-                    //mail.CC.Add("jsalas@continex.net");
+                    mail.From = new MailAddress("soporte@continex.net");
+                    //mail.From = new MailAddress("notificaciones@mycontinex.com");
+                    mail.To.Add("omadriz@continex.net");
+                    mail.CC.Add("rbolanos@continex.net");
+                    mail.CC.Add("gperez@continex.net");
                     //mail.CC.Add("jsalas@continex.net");
                     //mail.CC.Add("jsalas@continex.net");
                     //mail.CC.Add("jsalas@continex.net");
@@ -326,15 +339,21 @@ public ActionResult Index()
                     // PDF adjunto
                     mail.Attachments.Add(new Attachment(new MemoryStream(pdfBytes), "Drop Ship Order Request.pdf"));
 
-                    using (var smtp = new SmtpClient("smtp.office365.com", 587))
+                    using (var smtp = new SmtpClient("smtp.office365.com", 587)) //
                     {
-                        smtp.Credentials = new System.Net.NetworkCredential("jobandor@continex.net", "Continex202502@$");
+                        smtp.Credentials = new System.Net.NetworkCredential("soporte@continex.net", "M0v1l35P@squ1_24");
+                        //smtp.Credentials = new System.Net.NetworkCredential("notificaciones@mycontinex.com", "$022Cotx.Cli");
                         smtp.EnableSsl = true;
                         smtp.Send(mail);
                     }
                 }
 
+                if (User.IsInRole("Administrator"))
+                    return RedirectToAction("EquipoAdmin", "Equipo");
+
                 return RedirectToAction("EquipouUser", "Equipo");
+
+
             }
             catch (Exception ex)
             {
@@ -342,6 +361,9 @@ public ActionResult Index()
                 return View(model);
             }
         }
+        
+    
+
 
         // =================== EVENTOS PDF ======================
         private class PdfPageEvents : PdfPageEventHelper
